@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b3a"><meta name="description" content="Calculadora de ingredientes para pizza, focaccia e formas redondas.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Massa Perfeita</title>
+<style>
+:root{--navy:#172b3a;--blue:#24647b;--cream:#f7f5ef;--ink:#172b3a;--muted:#667782;--line:#e1e6e7;--white:#fff;--gold:#e6a84b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:24px 20px 22px;border-radius:0 0 24px 24px}
+.brand{font-size:12px;letter-spacing:2px;color:#b9d4dc;font-weight:700}.title{font-size:27px;font-weight:800;margin:5px 0 3px}.sub{font-size:13px;color:#d0dce0}
+main{max-width:620px;margin:auto;padding:18px 16px 40px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 16px}
+.tab{border:1px solid var(--line);border-radius:12px;padding:12px 5px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 14px #172b3a08}
+h2{font-size:16px;margin:0 0 14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+input{width:100%;border:1px solid #cfd9dc;border-radius:11px;padding:13px 12px;font-size:18px;color:var(--ink);background:#fff}
+.unit{font-size:11px;color:var(--muted);margin-top:5px}
+.result{background:var(--navy);color:#fff;border-radius:18px;padding:18px;margin-top:14px}
+.result-label{font-size:12px;color:#c5d7dd;font-weight:700;letter-spacing:.5px}
+.total{font-size:34px;font-weight:850;margin:2px 0 0}.result small{color:#c5d7dd}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}tr:last-child td{border:0}
+.pill{display:inline-block;background:#edf4f5;color:#24596a;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 2px}
+.actions{display:flex;gap:9px;margin-top:14px}.action{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 14px;font-weight:700;color:var(--ink);flex:1}
+footer{text-align:center;color:#8a989d;font-size:11px;padding:12px}
+.hidden{display:none!important}
+@media(max-width:370px){.tab{font-size:11px}.title{font-size:24px}}
+</style></head>
+<body>
+<header><div class="brand">CALCULADORA DE MASSAS</div><div class="title">Massa Perfeita 🍕</div><div class="sub">Ingredientes na medida certa para sua forma</div></header>
+<main>
+<div class="tabs" role="tablist">
+<button class="tab active" data-mode="pizza">🍕 Pizza</button>
+<button class="tab" data-mode="focaccia">🫓 Focaccia</button>
+<button class="tab" data-mode="round">⭕ Redonda</button>
+</div>
+<section class="card" id="rectCard">
+<h2 id="inputTitle">Dimensões da assadeira — Pizza</h2>
+<div class="fields">
+<div><label for="width">Largura (cm)</label><input id="width" type="number" inputmode="decimal" min="1" step="0.1" value="33"></div>
+<div><label for="length">Comprimento (cm)</label><input id="length" type="number" inputmode="decimal" min="1" step="0.1" value="43"></div>
+</div><div class="unit">Informe as medidas internas da assadeira, em centímetros.</div>
+</section>
+<section class="card hidden" id="roundCard">
+<h2>Diâmetro da forma redonda</h2>
+<div><label for="diameter">Diâmetro (cm)</label><input id="diameter" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="30"></div>
+<div class="unit">A tabela original contém referências de 20, 25, 30, 35, 40 e 45 cm. Outros diâmetros são calculados proporcionalmente à área (diâmetro²).</div>
+</section>
+<section class="result" aria-live="polite">
+<div class="result-label">PESO TOTAL DA MASSA</div><div class="total" id="total">—</div><small id="basis">Informe as dimensões para calcular</small>
+</section>
+<section class="card">
+<h2>Ingredientes necessários <span class="pill" id="recipePill">PIZZA</span></h2>
+<table><tbody id="ingredients"><tr><td>Preencha as dimensões</td><td>—</td></tr></tbody></table>
+<div class="actions"><button class="action" id="copy">Copiar ingredientes</button><button class="action" id="reset">Restaurar medidas</button></div>
+</section>
+<p class="note" id="formulaNote">Cálculo baseado na aba ASSADEIRA da planilha: Pizza = largura × comprimento × 0,6 × 1,05. Ingredientes calculados pelas proporções originais (farinha 100%, fermento 1%, sal 2%, água 70% e azeite 4%), normalizadas pelo total de 177%.</p>
+<footer>Funciona offline após a primeira abertura · Versão 1.0</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mode='pizza';
+const ratios=[['Farinha',1],['Fermento',.01],['Sal',.02],['Água',.70],['Azeite',.04]];
+const sum=ratios.reduce((a,x)=>a+x[1],0);
+const roundRef={20:[124.85875706214689,1.2485875706214689,2.4971751412429377,87.40112994350282,4.994350282485875],25:[195.48022598870057,1.9548022598870056,3.9096045197740112,136.83615819209038,7.8192090395480225],30:[281.35593220338984,2.813559322033898,5.627118644067797,196.94915254237287,11.254237288135593],35:[383.0508474576271,3.830508474576271,7.661016949152542,268.13559322033893,15.322033898305085],40:[500.56497175141243,5.005649717514124,10.011299435028247,350.39548022598865,20.022598870056495],45:[632.7683615819209,6.327683615819209,12.655367231638419,442.9378531073446,25.310734463276837]};
+const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+function calculate(){
+ let values=[],total=0,basis='';
+ if(mode==='round'){
+  const d=Number($('diameter').value);
+  if(!(d>0)){showInvalid();return}
+  const scale=(d/20)**2;
+  values=roundRef[20].map(v=>v*scale);
+  total=values.reduce((a,b)=>a+b,0);
+  basis=`Forma redonda de ${fmt(d)} cm · cálculo proporcional à área`;
+ }else{
+  const w=Number($('width').value),l=Number($('length').value);
+  if(!(w>0&&l>0)){showInvalid();return}
+  const pizza=w*l*.6*1.05;
+  total=mode==='focaccia'?pizza*1.5:pizza;
+  values=ratios.map(r=>total*r[1]/sum);
+  basis=`${fmt(w)} × ${fmt(l)} cm · ${mode==='focaccia'?'fator 1,5 da segunda receita da planilha':'fórmula Pizza da planilha'}`;
+ }
+ $('total').textContent=fmt(total)+' g';$('basis').textContent=basis;
+ $('ingredients').innerHTML=ratios.map((r,i)=>`<tr><td>${r[0]}</td><td>${fmt(values[i])} g</td></tr>`).join('');
+ $('recipePill').textContent=mode==='round'?'FORMA REDONDA':mode.toUpperCase();
+}
+function showInvalid(){$('total').textContent='—';$('basis').textContent='Informe medidas maiores que zero';$('ingredients').innerHTML='<tr><td>Aguardando medidas válidas</td><td>—</td></tr>'}
+function setMode(m){
+ mode=m;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+ $('rectCard').classList.toggle('hidden',m==='round');$('roundCard').classList.toggle('hidden',m!=='round');
+ $('inputTitle').textContent='Dimensões da assadeira — '+(m==='pizza'?'Pizza':'Focaccia');
+ $('formulaNote').textContent=m==='round'?'Cálculo baseado na aba REDONDA da planilha. Os valores originais para 20 cm são escalados pelo quadrado da razão entre o diâmetro informado e 20 cm.':`Cálculo baseado na aba ASSADEIRA. ${m==='pizza'?'Pizza = largura × comprimento × 0,6 × 1,05.':'Focaccia substitui Fogazza e mantém o fator 1,5 da segunda receita da planilha.'} Ingredientes pelas proporções originais (farinha 100%, fermento 1%, sal 2%, água 70% e azeite 4%), normalizadas pelo total de 177%.`;
+ calculate();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+['width','length','diameter'].forEach(id=>$(id).addEventListener('input',calculate));
+$('reset').addEventListener('click',()=>{if(mode==='round')$('diameter').value=30;else{$('width').value=33;$('length').value=43}calculate()});
+$('copy').addEventListener('click',async()=>{const text=`Massa Perfeita — ${mode==='round'?'Forma redonda':mode}\nPeso total: ${$('total').textContent}\n`+[...$('ingredients').rows].map(r=>r.cells[0].textContent+': '+r.cells[1].textContent).join('\n');try{await navigator.clipboard.writeText(text);$('copy').textContent='Copiado!';setTimeout(()=>$('copy').textContent='Copiar ingredientes',1600)}catch(e){$('copy').textContent='Não foi possível copiar'}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+calculate();
+</script></body></html>

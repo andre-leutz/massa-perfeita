@@ -1,0 +1,23 @@
+# Massa Perfeita — versão 1.0
+
+Calculadora offline para Pizza, Focaccia e formas redondas, baseada na planilha `Calculo de Dough_V1.xlsx`.
+
+## Instalação no Android
+1. Publique os arquivos desta pasta em um endereço HTTPS (por exemplo, hospedagem estática).
+2. Abra o endereço no Google Chrome do Android.
+3. Toque no menu ⋮ e escolha **Instalar app** ou **Adicionar à tela inicial**.
+4. Depois da primeira abertura, a calculadora funciona offline.
+
+Também é possível testar no computador abrindo `index.html`, mas a instalação PWA exige hospedagem HTTPS ou localhost.
+
+## Regras implementadas
+- **Pizza:** peso total = largura × comprimento × 0,6 × 1,05.
+- **Focaccia:** substitui o rótulo Fogazza da planilha e mantém o fator 1,5 usado pela segunda receita.
+- **Ingredientes nas assadeiras:** farinha 100%, fermento 1%, sal 2%, água 70%, azeite 4%; quantidades normalizadas pela soma de 177% para que a soma dos ingredientes seja o peso total calculado.
+- **Forma redonda:** usa a tabela REDONDA original e escala os valores da referência de 20 cm por (diâmetro/20)². Os diâmetros tabelados (20, 25, 30, 35, 40 e 45 cm) são reproduzidos pela escala proporcional, com diferenças apenas de arredondamento.
+
+## Observação importante
+A planilha não contém uma fórmula própria para Focaccia: a implementação preserva a fórmula da segunda opção que estava identificada como Fogazza (fator 1,5), alterando apenas o nome conforme solicitado. Confirme o comportamento culinário da receita em uma fornada de teste.
+
+## APK
+Este pacote é um aplicativo web instalável (PWA), não um APK nativo. Não há SDK Android/Gradle disponível neste ambiente para compilar e assinar um APK. O PWA pode ser instalado no Android diretamente pelo Chrome, sem Play Store.
